@@ -1,28 +1,36 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useEffect } from 'react';
 import { Appointment } from '@/lib/storage';
 
 interface AppointmentFormProps {
   appointment?: Appointment;
+  defaultDate?: string; // Pre-fill date when creating new appointment
   onSubmit: (data: Omit<Appointment, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
   onCancel?: () => void;
 }
 
-export default function AppointmentForm({ appointment, onSubmit, onCancel }: AppointmentFormProps) {
+export default function AppointmentForm({ appointment, defaultDate, onSubmit, onCancel }: AppointmentFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
   const [formData, setFormData] = useState({
     title: appointment?.title || '',
     description: appointment?.description || '',
-    date: appointment?.date || '',
+    date: appointment?.date || defaultDate || '',
     time: appointment?.time || '',
     duration: appointment?.duration || 30,
     clientName: appointment?.clientName || '',
     clientEmail: appointment?.clientEmail || '',
     status: appointment?.status || 'scheduled' as const,
   });
+
+  // Update date field when defaultDate changes (for new appointments)
+  useEffect(() => {
+    if (!appointment && defaultDate) {
+      setFormData(prev => ({ ...prev, date: defaultDate }));
+    }
+  }, [defaultDate, appointment]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

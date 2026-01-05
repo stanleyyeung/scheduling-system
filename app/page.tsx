@@ -211,6 +211,7 @@ export default function Home() {
               </div>
               <AppointmentForm
                 appointment={editingAppointment || undefined}
+                defaultDate={!editingAppointment ? selectedDate || undefined : undefined}
                 onSubmit={handleSubmit}
                 onCancel={() => {
                   setShowForm(false);
